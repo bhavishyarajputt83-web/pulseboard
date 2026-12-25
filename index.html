@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseBoard — Uptime &amp; Incident Status Board</title>
+<meta name="description" content="Open-source uptime and incident status board that runs entirely in your browser. No backend, no account, your data stays local.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="" width="34" height="34">
+    <div>
+      <h1>PulseBoard</h1>
+      <p class="tagline">Uptime &amp; incident status, entirely in your browser</p>
+    </div>
+  </div>
+  <nav class="actions" aria-label="Board actions">
+    <button id="btn-preview" type="button">Public preview</button>
+    <button id="btn-export" type="button">Export JSON</button>
+    <label class="btn-file">Import JSON<input id="file-import" type="file" accept="application/json,.json" hidden></label>
+    <button id="btn-sample" type="button">Load sample</button>
+    <button id="btn-clear" type="button" class="danger">Clear data</button>
+  </nav>
+</header>
+
+<div id="sample-banner" class="banner" hidden>
+  <strong>SAMPLE DATA</strong> — the services and incidents below are fictional, generated locally so you can explore PulseBoard. Add your own services or import JSON to replace them.
+</div>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+<main id="app">
+  <section class="summary" aria-label="Summary">
+    <div class="overall" id="overall-card"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="services-h">
+    <div class="section-head">
+      <h2 id="services-h">Services</h2>
+      <button id="btn-add-service" type="button" class="primary">+ Add service</button>
+    </div>
+    <div id="services" class="services"></div>
+    <p id="services-empty" class="empty" hidden>No services yet. Add one, or load the sample dataset to explore.</p>
+  </section>
+
+  <section id="detail" aria-labelledby="detail-h" hidden>
+    <div class="section-head"><h2 id="detail-h">Service detail</h2></div>
+    <div id="detail-body" class="panel"></div>
+  </section>
+
+  <section aria-labelledby="incidents-h">
+    <div class="section-head">
+      <h2 id="incidents-h">Incident timeline</h2>
+      <button id="btn-add-incident" type="button" class="primary">+ New incident</button>
+    </div>
+    <div id="incidents" class="incidents"></div>
+    <p id="incidents-empty" class="empty" hidden>No incidents recorded. Good day.</p>
+  </section>
+</main>
+
+<main id="public-preview" hidden aria-label="Public status page preview"></main>
+
+<dialog id="service-dialog">
+  <form method="dialog" id="service-form">
+    <h3 id="service-form-title">Add service</h3>
+    <label>Name <input name="name" required maxlength="80" placeholder="Website"></label>
+    <label>Description <input name="description" maxlength="160" placeholder="Marketing site and blog"></label>
+    <label>URL <input name="url" type="url" placeholder="https://example.com"></label>
+    <label>Status override
+      <select name="manualStatus">
+        <option value="">Automatic (from checks &amp; incidents)</option>
+        <option value="operational">Operational</option>
+        <option value="degraded">Degraded</option>
+        <option value="down">Down</option>
+        <option value="maintenance">Maintenance</option>
+      </select>
+    </label>
+    <label>Record a check now
+      <select name="check">
+        <option value="">No check</option>
+        <option value="ok">Up (with response time below)</option>
+        <option value="fail">Down</option>
+      </select>
+    </label>
+    <label>Response time (ms) <input name="ms" type="number" min="0" max="60000" value="200"></label>
+    <div class="dialog-actions">
+      <button type="button" id="service-cancel">Cancel</button>
+      <button type="submit" class="primary">Save service</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="incident-dialog">
+  <form method="dialog" id="incident-form">
+    <h3>New incident</h3>
+    <label>Title <input name="title" required maxlength="120" placeholder="Elevated API error rate"></label>
+    <label>Service <select name="serviceId" id="incident-service"></select></label>
+    <label>Status
+      <select name="status">
+        <option value="investigating">Investigating</option>
+        <option value="identified">Identified</option>
+        <option value="monitoring">Monitoring</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </label>
+    <label>First update <textarea name="message" rows="3" maxlength="500" placeholder="We are investigating reports of…"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" id="incident-cancel">Cancel</button>
+      <button type="submit" class="primary">Create incident</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <p>PulseBoard is open source (MIT). It makes no network requests: checks are recorded or imported by you, and everything is stored in your browser's localStorage.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
